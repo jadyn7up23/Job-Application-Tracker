@@ -2,153 +2,127 @@
 
 ## About the project
 
-This web app will help students and other job seekers keep track of their job
-applications. It will keep company details, application stages, and important
-dates in one place so users can see what needs their attention.
+This app will help students and job seekers keep their applications in one
+place. Users will be able to track where they applied, what stage each
+application is in, and any interviews or follow-ups coming up.
 
-The professor has approved the project goal. Development began on December 1,
-2026. The Vite front end and Express server are now set up. The page checks its
-connection to the API; application records and SQLite storage will come next.
+My professor approved this idea. I started on December 1, 2026. Right now, the
+page can connect to the Express server. The database and application features
+are still being built.
 
-## First-version scope
+## What the app will do
 
-Users will be able to:
-
-- Add an application with a company name, job title, and current status.
-- Save a location, job-posting link, salary range, application date, deadline,
-  interview date, follow-up date, and notes when those details are available.
-- View saved applications and open their details.
-- Edit an application or move it to a different stage.
-- Delete an application after confirming.
+- Add an application with a company name, job title, and status.
+- Save extra details like the location, job link, salary range, date applied,
+  deadline, interview date, follow-up date, and notes.
+- View, edit, and delete applications.
 - Search by company or job title, filter by status, and sort by date.
-- See upcoming interviews, deadlines, and follow-ups.
+- Show upcoming interviews, deadlines, and follow-ups.
 
-Application stages will be interested, applied, interviewing, offered, rejected,
-and withdrawn. The first version will use manually entered records and
-status-filtered views. AI imports, direct LinkedIn or Indeed syncing, automated
-emails, and user accounts are outside this version's scope.
+The statuses will be interested, applied, interviewing, offered, rejected, and
+withdrawn. Users will enter the information themselves. AI imports, LinkedIn
+or Indeed syncing, automatic emails, and accounts can wait until a later version.
 
-## Technology
+## Tools
 
-- **Front end:** Vite with plain JavaScript, HTML, and CSS.
-- **Server:** Express with JSON API routes.
-- **Storage:** SQLite, accessed only by the server.
+- Vite, plain JavaScript, HTML, and CSS for the front end.
+- Express for the API.
+- SQLite for saving applications, once the database is added.
 
-Plain JavaScript follows the developer's stated preference from earlier class
-work. A schema file and seed script will be added when database work begins.
-The generated database, installed packages, and environment secrets will stay
-out of Git.
+I chose plain JavaScript because I am more comfortable with it. Only the server
+will access the database. Installed packages, database files, and secrets will
+stay out of Git.
 
-## Main workflow
+## How saving an application will work
 
-1. A user fills out the New Application form and selects Save.
-2. The browser sends the entered data to an Express API route with `fetch()`.
-3. Express validates the input and returns a clear error if required information
-   is missing or invalid.
-4. For valid input, the server uses SQL placeholders to insert the application
-   into SQLite.
-5. The API returns the saved record, and the browser displays it in the list.
-6. Refreshing the page retrieves the records from the API. Restarting the server
-   does not remove them because SQLite stores them on disk.
+1. The user fills out the form and clicks Save.
+2. The browser sends the information to Express using `fetch()`.
+3. The server checks the input and sends back a clear message if something is wrong.
+4. Valid information gets saved in SQLite using SQL placeholders.
+5. The server sends back the saved application, and the page shows it.
 
-The API will also support retrieving, editing, and deleting applications.
+The API will also handle loading, editing, and deleting applications. Once the
+database is added, saved records should stay there after a refresh or server restart.
 
-## Development plan
+## How to run it
 
-| Date | Planned work |
-| --- | --- |
-| December 1 | Document the approved goal, scope, and main workflow |
-| December 2 | Set up Vite, Express, and the development proxy |
-| December 3 | Create the SQLite schema and seed script |
-| December 4 | Retrieve applications through the API and display them |
-| December 5 | Add applications through a labeled form |
-| December 6 | Edit applications and update their status |
-| December 7 | Delete applications with confirmation |
-| December 8 | Add search, filters, and upcoming-date views |
-| December 9 | Test validation, persistence, and loading/error feedback |
-| December 10 | Verify fresh-clone setup, finish documentation, and prepare the video |
-
-Each commit will record completed work when it happens. Dates above are a plan,
-not a claim that the work is already finished.
-
-## Setup instructions
-
-Use Node.js 24 or newer. After cloning this repository, open a terminal in the
-project folder and install the packages:
+You need Node.js 24 or newer. After cloning the repo, open a terminal in the
+project folder and run:
 
 ```sh
 npm install
-```
-
-Start Express in that terminal:
-
-```sh
 npm run server
 ```
 
-Leave it running. Open a second terminal in the same folder and start Vite:
+Leave that terminal running. Open a second terminal in the same folder and run:
 
 ```sh
 npm run dev
 ```
 
-Open the Local address printed by Vite, normally `http://127.0.0.1:5173/`.
-The page should say **Connected to the job tracker server.** Keep both terminals
-running. If the server is stopped, the page shows a connection error when it
-checks again. Start Express and select **Check again** to retry.
+Open the Local link Vite prints, usually `http://127.0.0.1:5173/`. The page
+should say **Connected to the job tracker server.** Both terminals need to stay
+open.
 
-Express uses port **3007**. Vite forwards `/api` requests to
-`http://127.0.0.1:3007`, so the front end can use `fetch("/api/health")`.
-Restart Express after editing `server.js`.
+Express runs on port **3007**. Vite forwards requests starting with `/api` to
+`http://127.0.0.1:3007`. Restart Express after changing `server.js`.
 
-To check and preview the production front end:
+If the page cannot connect, check that Express is running and click
+**Check again**.
+
+To build and preview the front end:
 
 ```sh
 npm run build
 npm run preview
 ```
 
-Open the address printed by the preview command and keep Express running in the
-other terminal. The preview proxy also forwards API requests to port 3007.
-Uploading the source files alone to GitHub does not run either server.
+Keep Express running and open the link the preview command prints. The preview
+also forwards API requests to Express. Putting the files on GitHub does not
+start the app.
 
-No environment variables are needed at this stage. Database creation and seed
-instructions will be added with the database work.
+No environment variables are needed yet. Database setup and seed instructions
+will be added when that part is ready.
 
-## Development progress
+## Plan for December 1–10
 
-- **December 1:** Wrote the approved project plan and configured Git ignores.
-- **December 2:** Added Vite, Express, the API connection check, and the proxy.
-  The page has loading, success, and error feedback with a retry button.
+| Date | Work |
+| --- | --- |
+| Dec. 1 | Write the project plan and set up Git |
+| Dec. 2 | Set up Vite, Express, and the proxy |
+| Dec. 3 | Add the SQLite schema and seed script |
+| Dec. 4 | Load applications from the API and show them |
+| Dec. 5 | Add the application form |
+| Dec. 6 | Edit applications and change their status |
+| Dec. 7 | Delete applications with confirmation |
+| Dec. 8 | Add search, filters, and upcoming dates |
+| Dec. 9 | Test input checks, saved data, and page feedback |
+| Dec. 10 | Check setup instructions, finish the README, and prepare the video |
 
-## AI disclosure statement
+This is the plan. Commits will show the work that actually gets done each day.
 
-ChatGPT/Codex helped write the initial plan and Git ignore file. On Day 2, it
-helped create the Vite and Express setup, the connection-check page, the CSS,
-and these setup instructions. It also helped test the API and client feedback.
+## Done so far
 
-The Day 1 plan was checked against the supplied assignment: it calls for a Vite
-front end, an Express API with create/read/update/delete operations, SQLite
-persistence, server validation, schema and seed files, setup instructions, and
-a video tracing one action through the stack.
+- **Dec. 1:** Added the project plan and `.gitignore`.
+- **Dec. 2:** Added Vite, Express, and a page that checks the API connection.
+  It shows when it is loading, connected, or unable to connect.
 
-The Day 2 setup was checked against the project plan, including keeping
-database and application features for later steps. The front end uses plain
-JavaScript, following the preference stated during earlier class work.
+## AI disclosure
 
-The API was tested directly and through Vite. An automated DOM check exercised
-loading, connection success, failed responses, and retrying after an error.
-The production build passed. A full automated browser launch was blocked by
-the local environment, so a visual browser check remains.
+I used ChatGPT/Codex to help with the plan, `.gitignore`, Vite and Express
+setup, page code, CSS, README wording, and testing.
 
-One adjustment to the first AI-generated server draft was its startup callback.
-It initially printed a success message without checking whether Express passed
-an error. The callback now checks for a startup error and exits unsuccessfully
-instead of reporting a working server when the port is already occupied.
+The plan was checked against the assignment requirements. The API was tested
+both directly and through Vite. Automated DOM tests checked loading, successful
+connections, failed responses, and retrying. The build passed. The automated
+browser could not launch in this environment, so the page still needs a visual check.
 
-This disclosure will be updated as the remaining features are developed.
+One change to the first AI-generated server code was the startup message. It
+could say the server was running even when the port was already in use. The
+code was changed to check for that error before showing a success message.
+
+This section will be updated as more work gets done.
 
 ## Video
 
-The 5–8 minute demonstration and reflection video will be recorded after the app
-works. Its submission link will be added here.
+The 5–8 minute demo and reflection video will be added after the app is working.
