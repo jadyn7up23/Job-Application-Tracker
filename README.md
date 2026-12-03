@@ -7,7 +7,8 @@ applications. It will keep company details, application stages, and important
 dates in one place so users can see what needs their attention.
 
 The professor has approved the project goal. Development began on December 1,
-2026. This repository currently contains the plan only; the app is not built yet.
+2026. The Vite front end and Express server are now set up. The page checks its
+connection to the API; application records and SQLite storage will come next.
 
 ## First-version scope
 
@@ -27,7 +28,7 @@ and withdrawn. The first version will use manually entered records and
 status-filtered views. AI imports, direct LinkedIn or Indeed syncing, automated
 emails, and user accounts are outside this version's scope.
 
-## Planned technology
+## Technology
 
 - **Front end:** Vite with plain JavaScript, HTML, and CSS.
 - **Server:** Express with JSON API routes.
@@ -72,24 +73,80 @@ not a claim that the work is already finished.
 
 ## Setup instructions
 
-There is no runnable application yet. The next development step will add the
-package files and start commands. Database creation, seeding, and any required
-environment configuration will be documented as they are implemented.
+Use Node.js 24 or newer. After cloning this repository, open a terminal in the
+project folder and install the packages:
+
+```sh
+npm install
+```
+
+Start Express in that terminal:
+
+```sh
+npm run server
+```
+
+Leave it running. Open a second terminal in the same folder and start Vite:
+
+```sh
+npm run dev
+```
+
+Open the Local address printed by Vite, normally `http://127.0.0.1:5173/`.
+The page should say **Connected to the job tracker server.** Keep both terminals
+running. If the server is stopped, the page shows a connection error when it
+checks again. Start Express and select **Check again** to retry.
+
+Express uses port **3007**. Vite forwards `/api` requests to
+`http://127.0.0.1:3007`, so the front end can use `fetch("/api/health")`.
+Restart Express after editing `server.js`.
+
+To check and preview the production front end:
+
+```sh
+npm run build
+npm run preview
+```
+
+Open the address printed by the preview command and keep Express running in the
+other terminal. The preview proxy also forwards API requests to port 3007.
+Uploading the source files alone to GitHub does not run either server.
+
+No environment variables are needed at this stage. Database creation and seed
+instructions will be added with the database work.
+
+## Development progress
+
+- **December 1:** Wrote the approved project plan and configured Git ignores.
+- **December 2:** Added Vite, Express, the API connection check, and the proxy.
+  The page has loading, success, and error feedback with a retry button.
 
 ## AI disclosure statement
 
-ChatGPT/Codex helped turn the approved proposal and assignment requirements into
-this initial plan and created the Git ignore file. No application code has been
-generated yet.
+ChatGPT/Codex helped write the initial plan and Git ignore file. On Day 2, it
+helped create the Vite and Express setup, the connection-check page, the CSS,
+and these setup instructions. It also helped test the API and client feedback.
 
 The Day 1 plan was checked against the supplied assignment: it calls for a Vite
 front end, an Express API with create/read/update/delete operations, SQLite
 persistence, server validation, schema and seed files, setup instructions, and
 a video tracing one action through the stack.
 
-As development continues, this section will record the actual AI assistance,
-tests, and changes made to AI output. The final disclosure must include a real
-example of an adjustment made during development.
+The Day 2 setup was checked against the project plan, including keeping
+database and application features for later steps. The front end uses plain
+JavaScript, following the preference stated during earlier class work.
+
+The API was tested directly and through Vite. An automated DOM check exercised
+loading, connection success, failed responses, and retrying after an error.
+The production build passed. A full automated browser launch was blocked by
+the local environment, so a visual browser check remains.
+
+One adjustment to the first AI-generated server draft was its startup callback.
+It initially printed a success message without checking whether Express passed
+an error. The callback now checks for a startup error and exits unsuccessfully
+instead of reporting a working server when the port is already occupied.
+
+This disclosure will be updated as the remaining features are developed.
 
 ## Video
 

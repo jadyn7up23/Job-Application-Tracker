@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Job Application Tracker</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="page-width">
+        <h1>Job Application Tracker</h1>
+        <p>A place to organize your applications and important dates.</p>
+      </div>
+    </header>
+
+    <main class="page-width">
+      <section class="setup" aria-labelledby="setup-heading">
+        <h2 id="setup-heading">Project setup</h2>
+        <p>The front end is running. Check its connection to the server below.</p>
+        <p id="connection-status" class="connection-status" role="status">
+          Checking server connection…
+        </p>
+        <button id="check-connection" type="button">Check again</button>
+      </section>
+
+      <section aria-labelledby="applications-heading">
+        <h2 id="applications-heading">Applications</h2>
+        <p>No application records are connected yet. Database and application features are the next steps.</p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
