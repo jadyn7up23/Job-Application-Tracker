@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "vite",
     "server": "node server.js",
+    "seed": "node seed.js",
+    "test": "node --test",
     "build": "vite build",
     "preview": "vite preview"
   },

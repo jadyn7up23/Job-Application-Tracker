@@ -7,8 +7,8 @@ place. Users will be able to track where they applied, what stage each
 application is in, and any interviews or follow-ups coming up.
 
 My professor approved this idea. I started on December 1, 2026. Right now, the
-page can connect to the Express server. The database and application features
-are still being built.
+page can connect to the Express server, and the SQLite database is set up.
+The next step is showing the saved applications on the page.
 
 ## What the app will do
 
@@ -27,7 +27,7 @@ or Indeed syncing, automatic emails, and accounts can wait until a later version
 
 - Vite, plain JavaScript, HTML, and CSS for the front end.
 - Express for the API.
-- SQLite for saving applications, once the database is added.
+- SQLite for saving applications.
 
 I chose plain JavaScript because I am more comfortable with it. Only the server
 will access the database. Installed packages, database files, and secrets will
@@ -41,8 +41,8 @@ stay out of Git.
 4. Valid information gets saved in SQLite using SQL placeholders.
 5. The server sends back the saved application, and the page shows it.
 
-The API will also handle loading, editing, and deleting applications. Once the
-database is added, saved records should stay there after a refresh or server restart.
+The API will also handle loading, editing, and deleting applications. Those
+features will use the database so saved records stay after a refresh or server restart.
 
 ## How to run it
 
@@ -51,6 +51,7 @@ project folder and run:
 
 ```sh
 npm install
+npm run seed
 npm run server
 ```
 
@@ -81,8 +82,30 @@ Keep Express running and open the link the preview command prints. The preview
 also forwards API requests to Express. Putting the files on GitHub does not
 start the app.
 
-No environment variables are needed yet. Database setup and seed instructions
-will be added when that part is ready.
+No environment variables are needed yet.
+
+## Database setup
+
+`schema.sql` creates the applications table. `database.js` opens the database
+and applies that schema. The database file is `data/job-tracker.db`; it is
+created automatically and is ignored by Git.
+
+`npm run seed` adds six fictional applications, one for each status. Run it
+after installing the packages on a fresh clone. If the table already has
+records, it leaves them alone. Running it again will not reset edits or add
+duplicates.
+
+Starting Express also creates the table if it does not exist, but it does not
+add the sample records. The page still only checks the server connection.
+Loading the application list is planned for Day 4.
+
+To check the database setup:
+
+```sh
+npm test
+```
+
+The tests use temporary database files and do not change the project's database.
 
 ## Plan for December 1–10
 
@@ -106,11 +129,17 @@ This is the plan. Commits will show the work that actually gets done each day.
 - **Dec. 1:** Added the project plan and `.gitignore`.
 - **Dec. 2:** Added Vite, Express, and a page that checks the API connection.
   It shows when it is loading, connected, or unable to connect.
+- **Dec. 3:** Added the SQLite table, database setup, and six sample applications.
+  Tested repeat seeding, saved records, and database input checks.
 
 ## AI disclosure
 
 I used ChatGPT/Codex to help with the plan, `.gitignore`, Vite and Express
 setup, page code, CSS, README wording, and testing.
+
+On Day 3, it helped write the SQLite schema, database helper, seed script, and
+database tests. Inserts use SQL placeholders, and the seed skips tables that
+already have records.
 
 The plan was checked against the assignment requirements. The API was tested
 both directly and through Vite. Automated DOM tests checked loading, successful
@@ -122,6 +151,10 @@ could say the server was running even when the port was already in use. The
 code was changed to check for that error before showing a success message.
 
 This section will be updated as more work gets done.
+
+The Day 3 tests passed for required fields and statuses, repeat seeding, keeping
+edits, reading saved records from another process, and rolling back a failed
+seed. The generated database stays out of Git.
 
 ## Video
 

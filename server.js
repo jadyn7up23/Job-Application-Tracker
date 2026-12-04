@@ -1,7 +1,12 @@
 import express from "express";
+import { initializeDatabase, openDatabase } from "./database.js";
 
 const app = express();
 const port = 3007;
+const database = openDatabase();
+initializeDatabase(database);
+
+process.once("exit", () => database.close());
 
 app.use(express.json());
 
