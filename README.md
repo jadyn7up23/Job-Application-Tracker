@@ -7,8 +7,8 @@ place. Users will be able to track where they applied, what stage each
 application is in, and any interviews or follow-ups coming up.
 
 My professor approved this idea. I started on December 1, 2026. Right now, the
-page can connect to the Express server, and the SQLite database is set up.
-The next step is showing the saved applications on the page.
+page loads saved applications from SQLite through the Express server.
+Adding, editing, and deleting applications are the next steps.
 
 ## What the app will do
 
@@ -61,15 +61,17 @@ Leave that terminal running. Open a second terminal in the same folder and run:
 npm run dev
 ```
 
-Open the Local link Vite prints, usually `http://127.0.0.1:5173/`. The page
-should say **Connected to the job tracker server.** Both terminals need to stay
-open.
+Open the Local link Vite prints, usually `http://127.0.0.1:5173/`. After seeding,
+the page should show six sample applications. Both terminals need to stay open.
+Select **View application details** on a card to see its dates, salary, notes,
+and saved job link.
 
 Express runs on port **3007**. Vite forwards requests starting with `/api` to
 `http://127.0.0.1:3007`. Restart Express after changing `server.js`.
 
-If the page cannot connect, check that Express is running and click
-**Check again**.
+If the list cannot load, check that Express is running and select
+**Reload applications**. The **Server connection** section also has a separate
+connection check.
 
 To build and preview the front end:
 
@@ -96,8 +98,8 @@ records, it leaves them alone. Running it again will not reset edits or add
 duplicates.
 
 Starting Express also creates the table if it does not exist, but it does not
-add the sample records. The page still only checks the server connection.
-Loading the application list is planned for Day 4.
+add the sample records. An empty table shows **No saved applications yet.**
+Run `npm run seed` if you want the sample records, then reload the list.
 
 To check the database setup:
 
@@ -105,7 +107,18 @@ To check the database setup:
 npm test
 ```
 
-The tests use temporary database files and do not change the project's database.
+The tests use separate databases and do not change the project's database.
+
+## API so far
+
+- `GET /api/health` checks that Express is responding.
+- `GET /api/applications` reads the saved applications from SQLite, newest IDs
+  first. An empty table returns an empty list. A database error returns status
+  500 with a message the page can handle.
+
+`app.js` holds the routes. `server.js` opens the database and starts Express.
+The browser calls `/api/applications` with `fetch()`, and Vite forwards the
+request to Express. The returned records become the cards on the page.
 
 ## Plan for December 1–10
 
@@ -131,6 +144,8 @@ This is the plan. Commits will show the work that actually gets done each day.
   It shows when it is loading, connected, or unable to connect.
 - **Dec. 3:** Added the SQLite table, database setup, and six sample applications.
   Tested repeat seeding, saved records, and database input checks.
+- **Dec. 4:** Added the API route and application cards with expandable details.
+  The list has loading, empty, error, and reload states.
 
 ## AI disclosure
 
@@ -140,6 +155,14 @@ setup, page code, CSS, README wording, and testing.
 On Day 3, it helped write the SQLite schema, database helper, seed script, and
 database tests. Inserts use SQL placeholders, and the seed skips tables that
 already have records.
+
+On Day 4, it helped add the application-list API, cards, details, styles, and API
+tests. Saved text is displayed as text, and job links only open HTTP or HTTPS
+addresses.
+
+The Day 4 API tests checked empty lists, saved records, changed records, and
+database errors. DOM checks covered the cards, details, loading and error
+messages, empty lists, retrying, and displaying text without running it as HTML.
 
 The plan was checked against the assignment requirements. The API was tested
 both directly and through Vite. Automated DOM tests checked loading, successful

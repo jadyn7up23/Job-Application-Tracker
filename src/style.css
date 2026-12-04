@@ -54,10 +54,6 @@ section {
   background: #fff;
 }
 
-.setup h2 {
-  margin-top: 0;
-}
-
 .connection-status {
   font-weight: 600;
 }
@@ -88,4 +84,117 @@ button:focus-visible {
 button:disabled {
   opacity: 0.65;
   cursor: wait;
+}
+
+.section-heading,
+.application-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.section-heading {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.section-heading h2 {
+  margin: 0;
+}
+
+.applications-status[data-state="error"] {
+  color: #b91c1c;
+}
+
+.application-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.application-card {
+  padding: 1.5rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.application-heading h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.status-label {
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.25rem;
+  color: #334155;
+  background: #e2e8f0;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.status-label[data-status="applied"],
+.status-label[data-status="interviewing"] {
+  color: #1e40af;
+  background: #dbeafe;
+}
+
+.status-label[data-status="offered"] {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.company {
+  margin-block: 0.75rem 0;
+  font-weight: 600;
+}
+
+.location {
+  margin-top: 0.25rem;
+  color: #475569;
+}
+
+summary {
+  cursor: pointer;
+}
+
+summary:focus-visible,
+a:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.application-card dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+}
+
+.application-notes {
+  white-space: pre-wrap;
+}
+
+a {
+  color: #1d4ed8;
+}
+
+@media (max-width: 680px) {
+  .application-list {
+    grid-template-columns: 1fr;
+  }
+
+  .application-heading {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
 }

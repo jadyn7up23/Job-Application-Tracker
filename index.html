@@ -14,19 +14,24 @@
     </header>
 
     <main class="page-width">
-      <section class="setup" aria-labelledby="setup-heading">
-        <h2 id="setup-heading">Project setup</h2>
-        <p>The front end is running. Check its connection to the server below.</p>
+      <section aria-labelledby="applications-heading">
+        <div class="section-heading">
+          <h2 id="applications-heading">Applications</h2>
+          <button id="reload-applications" type="button">Reload applications</button>
+        </div>
+        <p id="applications-status" class="applications-status" role="status">
+          Loading applications…
+        </p>
+        <div id="application-list" class="application-list" aria-busy="true"></div>
+      </section>
+
+      <details class="setup">
+        <summary>Server connection</summary>
         <p id="connection-status" class="connection-status" role="status">
           Checking server connection…
         </p>
         <button id="check-connection" type="button">Check again</button>
-      </section>
-
-      <section aria-labelledby="applications-heading">
-        <h2 id="applications-heading">Applications</h2>
-        <p>No application records are connected yet. Database and application features are the next steps.</p>
-      </section>
+      </details>
     </main>
 
     <script type="module" src="/src/main.js"></script>
