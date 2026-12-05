@@ -49,6 +49,42 @@ export function createApp(database) {
     }
   });
 
+  app.patch("/api/applications/:id", (req, res) => {
+    if (!req.is("application/json")) {
+      return res.status(415).json({ error: "Send application data as JSON." });
+    }
+    const id = Number(req.params.id);
+    if (!/^[1-9]\d*$/.test(req.params.id) || !Number.isSafeInteger(id)) {
+      return res.status(404).json({ error: "Application not found." });
+    }
+
+    try {
+      const existing = database.prepare("SELECT * FROM applications WHERE id = ?").get(id);
+      if (!existing) {
+        return res.status(404).json({ error: "Application not found." });
+      }
+      const result = validateApplication(req.body, { partial: true });
+      if (result.error) {
+        return res.status(400).json({ error: result.error });
+      }
+
+      // Keep any fields that were not included in this edit.
+      const application = { ...existing, ...result.application };
+      database.prepare(`
+        UPDATE applications SET
+          company = ?, job_title = ?, status = ?, location = ?,
+          job_url = ?, salary_range = ?, applied_date = ?, deadline = ?,
+          interview_date = ?, follow_up_date = ?, notes = ?,
+          updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+      `).run(...applicationFields.map((field) => application[field]), id);
+      res.json(database.prepare("SELECT * FROM applications WHERE id = ?").get(id));
+    } catch (error) {
+      console.error("Could not update application:", error);
+      res.status(500).json({ error: "Could not update the application. Please try again." });
+    }
+  });
+
   app.use("/api", (req, res) => {
     res.status(404).json({ error: "API route not found" });
   });

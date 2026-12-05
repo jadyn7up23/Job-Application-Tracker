@@ -30,16 +30,20 @@ const labels = {
   follow_up_date: "Follow-up date",
 };
 
-export function validateApplication(body) {
+export function validateApplication(body, { partial = false } = {}) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return { error: "Send an application as a JSON object." };
   }
   if (Object.keys(body).some((key) => !applicationFields.includes(key))) {
     return { error: "The request contains an unknown application field." };
   }
+  if (partial && Object.keys(body).length === 0) {
+    return { error: "Provide at least one field to update." };
+  }
 
   const application = {};
   for (const [field, limit] of Object.entries(textLimits)) {
+    if (partial && !Object.hasOwn(body, field)) continue;
     const value = body[field] === undefined ? "" : body[field];
     if (typeof value !== "string") {
       return { error: `${labels[field]} must be text.` };
@@ -53,9 +57,11 @@ export function validateApplication(body) {
     }
   }
 
-  application.status = body.status === undefined ? "interested" : body.status;
-  if (!applicationStatuses.includes(application.status)) {
-    return { error: "Choose a valid application status." };
+  if (!partial || Object.hasOwn(body, "status")) {
+    application.status = body.status === undefined ? "interested" : body.status;
+    if (!applicationStatuses.includes(application.status)) {
+      return { error: "Choose a valid application status." };
+    }
   }
 
   if (application.job_url) {
@@ -70,6 +76,7 @@ export function validateApplication(body) {
   }
 
   for (const field of dateFields) {
+    if (partial && !Object.hasOwn(body, field)) continue;
     const value = body[field];
     if (value === undefined || value === null || value === "") {
       application[field] = null;

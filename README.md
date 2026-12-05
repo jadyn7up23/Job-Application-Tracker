@@ -8,7 +8,8 @@ application is in, and any interviews or follow-ups coming up.
 
 My professor approved this idea. I started on December 1, 2026. Right now, the
 page loads saved applications from SQLite through the Express server.
-You can also add new applications with the form. Editing and deleting are next.
+You can add applications, edit their details, and update their status.
+Deleting applications is the next step.
 
 ## What the app will do
 
@@ -41,8 +42,8 @@ stay out of Git.
 4. Valid information gets saved in SQLite using SQL placeholders.
 5. The server sends back the saved application, and the page shows it.
 
-The API saves new applications in SQLite. They stay saved after a refresh or
-server restart. Editing and deleting will be added next.
+The API saves new applications and edits in SQLite. They stay saved after a
+refresh or server restart. Deleting will be added next.
 
 ## How to run it
 
@@ -70,6 +71,12 @@ Use the **New application** form to add a record. Company and job title are
 required. Status starts as Interested, and the other fields are under
 **More details (optional)**. A successful save clears the form and reloads the
 list. A failed save keeps the form so you can fix the problem or retry.
+
+Select **Edit application** on a card to fill the form with that record.
+Change the details or status and select **Save changes**. This updates the
+existing record instead of adding another one. **Cancel edit** leaves the
+saved record alone. If you have unsaved changes, the page asks before
+discarding them.
 
 Express runs on port **3007**. Vite forwards requests starting with `/api` to
 `http://127.0.0.1:3007`. Restart Express after changing `server.js`.
@@ -123,6 +130,10 @@ The tests use separate databases and do not change the project's database.
 - `POST /api/applications` saves a new application and returns it with status
   201. Invalid input returns status 400 with an error message. Requests must
   use JSON. Dates must be real dates, and job links must use HTTP or HTTPS.
+- `PATCH /api/applications/:id` updates a saved application and returns it with
+  status 200. Fields left out of the request keep their saved values. Invalid
+  input returns 400; a missing or invalid ID returns 404. Empty optional text
+  fields can be cleared, and empty dates are saved as null.
 
 `app.js` holds the routes. `server.js` opens the database and starts Express.
 The browser calls `/api/applications` with `fetch()`, and Vite forwards the
@@ -156,6 +167,8 @@ This is the plan. Commits will show the work that actually gets done each day.
   The list has loading, empty, error, and reload states.
 - **Dec. 5 (Day 5):** Added the application form and POST route, including
   server validation, saving feedback, and form recovery after errors.
+- **Dec. 5 (Day 6 work, finished early):** Added editing, status updates, canceling,
+  and checks that edits stay saved after reopening the database.
 
 ## AI disclosure
 
@@ -188,6 +201,17 @@ This section will be updated as more work gets done.
 On Day 5, AI helped add the form, validation, POST route, and tests. The server
 checks required fields, lengths, statuses, dates, and links even if someone
 skips the browser's form checks.
+
+For Day 6, completed on December 5, AI helped reuse the form for edits and add
+the PATCH route and tests. A review caught a focus problem: the page tried to
+focus an Edit button while it was still disabled. The code now enables it
+before restoring keyboard focus.
+
+All 18 API and database tests passed after these changes, along with the build.
+Form checks covered adding, editing, canceling, retrying failed saves, and
+clearing optional fields. A separate database test checked that a new application
+and its edits were still there after reopening the database. The live browser
+also showed the six sample records, filled the edit form, and canceled the edit.
 
 The Day 3 tests passed for required fields and statuses, repeat seeding, keeping
 edits, reading saved records from another process, and rolling back a failed

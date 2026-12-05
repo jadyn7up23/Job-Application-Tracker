@@ -267,6 +267,15 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 
+.secondary-button {
+  color: #172536;
+  background: #fff;
+}
+
+.edit-application {
+  margin-top: 1rem;
+}
+
 @media (max-width: 680px) {
   .application-list,
   .form-grid {

@@ -9,7 +9,13 @@ const applicationForm = document.querySelector("#application-form");
 const formFields = applicationForm.querySelector("fieldset");
 const saveButton = document.querySelector("#save-application");
 const formStatus = document.querySelector("#form-status");
+const formHeading = document.querySelector("#form-heading");
+const cancelEditButton = document.querySelector("#cancel-edit");
+const fieldNames = [...applicationForm.querySelectorAll("[name]")].map((field) => field.name);
 let saving = false;
+let editingId = null;
+let formChanged = false;
+let listRequest = 0;
 
 const statusLabels = {
   interested: "Interested",
@@ -43,6 +49,7 @@ function addDetail(list, label, value) {
 function createApplicationCard(application) {
   const card = document.createElement("article");
   card.classList.add("application-card");
+  card.dataset.applicationId = application.id;
 
   const header = document.createElement("div");
   header.classList.add("application-heading");
@@ -93,11 +100,19 @@ function createApplicationCard(application) {
   }
 
   details.append(summary, detailList, notes, posting);
-  card.append(header, company, location, details);
+  const editButton = document.createElement("button");
+  editButton.type = "button";
+  editButton.classList.add("edit-application", "secondary-button");
+  editButton.textContent = "Edit application";
+  editButton.setAttribute("aria-label", `Edit ${application.job_title} at ${application.company}`);
+  editButton.disabled = saving;
+  editButton.addEventListener("click", () => editApplication(application));
+  card.append(header, company, location, details, editButton);
   return card;
 }
 
 async function loadApplications() {
+  const request = ++listRequest;
   reloadButton.disabled = true;
   applicationList.setAttribute("aria-busy", "true");
   applicationList.replaceChildren();
@@ -110,6 +125,7 @@ async function loadApplications() {
       throw new Error(`Could not load applications: ${response.status}`);
     }
     const applications = await response.json();
+    if (request !== listRequest) return false;
     if (!Array.isArray(applications)) {
       throw new Error("Expected an application list.");
     }
@@ -125,29 +141,66 @@ async function loadApplications() {
       : `${applications.length} saved application${applications.length === 1 ? "" : "s"}.`;
     return true;
   } catch {
+    if (request !== listRequest) return false;
     applicationsStatus.dataset.state = "error";
     applicationsStatus.textContent = "Couldn’t load your applications. Try again.";
     return false;
   } finally {
-    reloadButton.disabled = false;
-    applicationList.setAttribute("aria-busy", "false");
+    if (request === listRequest) {
+      reloadButton.disabled = false;
+      applicationList.setAttribute("aria-busy", "false");
+    }
   }
+}
+
+function resetApplicationForm() {
+  editingId = null;
+  formChanged = false;
+  applicationForm.reset();
+  applicationForm.querySelector(".form-extra").open = false;
+  formHeading.textContent = "New application";
+  saveButton.textContent = "Save application";
+  cancelEditButton.hidden = true;
+}
+
+function editApplication(application) {
+  if (saving) return;
+  if (formChanged && !window.confirm("Replace the unsaved changes in the form?")) return;
+  for (const name of fieldNames) {
+    applicationForm.elements.namedItem(name).value = application[name] ?? "";
+  }
+  editingId = application.id;
+  formChanged = false;
+  formHeading.textContent = "Edit application";
+  saveButton.textContent = "Save changes";
+  cancelEditButton.hidden = false;
+  applicationForm.querySelector(".form-extra").open = true;
+  formStatus.dataset.state = "";
+  formStatus.textContent = "";
+  applicationForm.scrollIntoView({ behavior: "smooth", block: "start" });
+  applicationForm.elements.namedItem("company").focus();
 }
 
 async function saveApplication(event) {
   event.preventDefault();
   if (saving || !applicationForm.reportValidity()) return;
   const application = Object.fromEntries(new FormData(applicationForm));
+  const savedId = editingId;
+  let saved = false;
   saving = true;
   formFields.disabled = true;
   saveButton.disabled = true;
+  cancelEditButton.disabled = true;
+  applicationList.querySelectorAll(".edit-application").forEach((button) => {
+    button.disabled = true;
+  });
   saveButton.textContent = "Saving…";
   formStatus.dataset.state = "loading";
   formStatus.textContent = "Saving application…";
 
   try {
-    const response = await fetch("/api/applications", {
-      method: "POST",
+    const response = await fetch(savedId === null ? "/api/applications" : `/api/applications/${savedId}`, {
+      method: savedId === null ? "POST" : "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(application),
     });
@@ -156,9 +209,10 @@ async function saveApplication(event) {
       throw new Error(result?.error || "Couldn’t save the application. Try again.");
     }
 
-    applicationForm.reset();
+    saved = true;
+    resetApplicationForm();
     formStatus.dataset.state = "success";
-    formStatus.textContent = "Application saved.";
+    formStatus.textContent = savedId === null ? "Application saved." : "Changes saved.";
     // Saving and reloading are separate: a reload failure does not undo a save.
     await loadApplications();
   } catch (error) {
@@ -170,7 +224,14 @@ async function saveApplication(event) {
     saving = false;
     formFields.disabled = false;
     saveButton.disabled = false;
-    saveButton.textContent = "Save application";
+    cancelEditButton.disabled = false;
+    applicationList.querySelectorAll(".edit-application").forEach((button) => {
+      button.disabled = false;
+    });
+    saveButton.textContent = editingId === null ? "Save application" : "Save changes";
+    if (saved && savedId !== null) {
+      applicationList.querySelector(`[data-application-id="${savedId}"] .edit-application`)?.focus();
+    }
   }
 }
 
@@ -205,5 +266,15 @@ async function checkConnection() {
 checkButton.addEventListener("click", checkConnection);
 reloadButton.addEventListener("click", loadApplications);
 applicationForm.addEventListener("submit", saveApplication);
+applicationForm.addEventListener("input", () => { formChanged = true; });
+applicationForm.addEventListener("change", () => { formChanged = true; });
+cancelEditButton.addEventListener("click", () => {
+  if (saving) return;
+  if (formChanged && !window.confirm("Discard the unsaved changes?")) return;
+  resetApplicationForm();
+  formStatus.dataset.state = "";
+  formStatus.textContent = "Edit canceled.";
+  applicationForm.elements.namedItem("company").focus();
+});
 checkConnection();
 loadApplications();
