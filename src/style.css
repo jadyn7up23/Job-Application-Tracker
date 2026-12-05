@@ -188,8 +188,88 @@ a {
   color: #1d4ed8;
 }
 
+.application-form-section {
+  padding: 1.5rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid #94a3b8;
+  border-radius: 0.25rem;
+  font: inherit;
+  background: #fff;
+  color: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.form-extra {
+  margin-top: 1rem;
+}
+
+.form-extra .form-grid {
+  margin-top: 1rem;
+}
+
+#form-status[data-state="error"] {
+  color: #b91c1c;
+}
+
+#form-status[data-state="success"] {
+  color: #166534;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 @media (max-width: 680px) {
-  .application-list {
+  .application-list,
+  .form-grid {
     grid-template-columns: 1fr;
   }
 

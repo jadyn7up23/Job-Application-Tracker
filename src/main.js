@@ -5,6 +5,11 @@ const checkButton = document.querySelector("#check-connection");
 const applicationList = document.querySelector("#application-list");
 const applicationsStatus = document.querySelector("#applications-status");
 const reloadButton = document.querySelector("#reload-applications");
+const applicationForm = document.querySelector("#application-form");
+const formFields = applicationForm.querySelector("fieldset");
+const saveButton = document.querySelector("#save-application");
+const formStatus = document.querySelector("#form-status");
+let saving = false;
 
 const statusLabels = {
   interested: "Interested",
@@ -118,12 +123,54 @@ async function loadApplications() {
     applicationsStatus.textContent = applications.length === 0
       ? "No saved applications yet."
       : `${applications.length} saved application${applications.length === 1 ? "" : "s"}.`;
+    return true;
   } catch {
     applicationsStatus.dataset.state = "error";
     applicationsStatus.textContent = "Couldn’t load your applications. Try again.";
+    return false;
   } finally {
     reloadButton.disabled = false;
     applicationList.setAttribute("aria-busy", "false");
+  }
+}
+
+async function saveApplication(event) {
+  event.preventDefault();
+  if (saving || !applicationForm.reportValidity()) return;
+  const application = Object.fromEntries(new FormData(applicationForm));
+  saving = true;
+  formFields.disabled = true;
+  saveButton.disabled = true;
+  saveButton.textContent = "Saving…";
+  formStatus.dataset.state = "loading";
+  formStatus.textContent = "Saving application…";
+
+  try {
+    const response = await fetch("/api/applications", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(application),
+    });
+    const result = await response.json().catch(() => null);
+    if (!response.ok) {
+      throw new Error(result?.error || "Couldn’t save the application. Try again.");
+    }
+
+    applicationForm.reset();
+    formStatus.dataset.state = "success";
+    formStatus.textContent = "Application saved.";
+    // Saving and reloading are separate: a reload failure does not undo a save.
+    await loadApplications();
+  } catch (error) {
+    formStatus.dataset.state = "error";
+    formStatus.textContent = error instanceof TypeError
+      ? "Couldn’t reach the server. Your form is still here. Try again."
+      : error.message;
+  } finally {
+    saving = false;
+    formFields.disabled = false;
+    saveButton.disabled = false;
+    saveButton.textContent = "Save application";
   }
 }
 
@@ -157,5 +204,6 @@ async function checkConnection() {
 
 checkButton.addEventListener("click", checkConnection);
 reloadButton.addEventListener("click", loadApplications);
+applicationForm.addEventListener("submit", saveApplication);
 checkConnection();
 loadApplications();

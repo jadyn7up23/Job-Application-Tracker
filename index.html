@@ -14,6 +14,77 @@
     </header>
 
     <main class="page-width">
+      <section class="application-form-section" aria-labelledby="form-heading">
+        <h2 id="form-heading">New application</h2>
+        <p id="form-instructions">Company and job title are required.</p>
+        <form id="application-form" aria-describedby="form-instructions">
+          <fieldset>
+            <legend class="visually-hidden">Application information</legend>
+            <div class="form-grid">
+              <div>
+                <label for="application-company">Company (required)</label>
+                <input id="application-company" name="company" required maxlength="200" autocomplete="organization" />
+              </div>
+              <div>
+                <label for="application-job-title">Job title (required)</label>
+                <input id="application-job-title" name="job_title" required maxlength="200" />
+              </div>
+              <div>
+                <label for="application-status">Status</label>
+                <select id="application-status" name="status">
+                  <option value="interested">Interested</option>
+                  <option value="applied">Applied</option>
+                  <option value="interviewing">Interviewing</option>
+                  <option value="offered">Offered</option>
+                  <option value="rejected">Rejected</option>
+                  <option value="withdrawn">Withdrawn</option>
+                </select>
+              </div>
+            </div>
+
+            <details class="form-extra">
+              <summary>More details (optional)</summary>
+              <div class="form-grid">
+                <div>
+                  <label for="application-location">Location</label>
+                  <input id="application-location" name="location" maxlength="200" />
+                </div>
+                <div>
+                  <label for="application-salary">Salary range</label>
+                  <input id="application-salary" name="salary_range" maxlength="200" />
+                </div>
+                <div class="full-width">
+                  <label for="application-url">Job link</label>
+                  <input id="application-url" name="job_url" type="url" maxlength="2000" placeholder="https://example.com/jobs" />
+                </div>
+                <div>
+                  <label for="application-applied">Date applied</label>
+                  <input id="application-applied" name="applied_date" type="date" />
+                </div>
+                <div>
+                  <label for="application-deadline">Deadline</label>
+                  <input id="application-deadline" name="deadline" type="date" />
+                </div>
+                <div>
+                  <label for="application-interview">Interview date</label>
+                  <input id="application-interview" name="interview_date" type="date" />
+                </div>
+                <div>
+                  <label for="application-follow-up">Follow-up date</label>
+                  <input id="application-follow-up" name="follow_up_date" type="date" />
+                </div>
+                <div class="full-width">
+                  <label for="application-notes">Notes</label>
+                  <textarea id="application-notes" name="notes" rows="4" maxlength="5000"></textarea>
+                </div>
+              </div>
+            </details>
+          </fieldset>
+          <button id="save-application" type="submit">Save application</button>
+          <p id="form-status" role="status" tabindex="-1"></p>
+        </form>
+      </section>
+
       <section aria-labelledby="applications-heading">
         <div class="section-heading">
           <h2 id="applications-heading">Applications</h2>
