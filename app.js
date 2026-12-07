@@ -85,6 +85,25 @@ export function createApp(database) {
     }
   });
 
+  app.delete("/api/applications/:id", (req, res) => {
+    const id = Number(req.params.id);
+    if (!/^[1-9]\d*$/.test(req.params.id) || !Number.isSafeInteger(id)) {
+      return res.status(404).json({ error: "Application not found." });
+    }
+
+    try {
+      // The ID picks just one saved application to remove.
+      const result = database.prepare("DELETE FROM applications WHERE id = ?").run(id);
+      if (result.changes === 0) {
+        return res.status(404).json({ error: "Application not found." });
+      }
+      res.json({ message: "Application deleted." });
+    } catch (error) {
+      console.error("Could not delete application:", error);
+      res.status(500).json({ error: "Could not delete the application. Please try again." });
+    }
+  });
+
   app.use("/api", (req, res) => {
     res.status(404).json({ error: "API route not found" });
   });

@@ -8,8 +8,8 @@ application is in, and any interviews or follow-ups coming up.
 
 My professor approved this idea. I started on December 1, 2026. Right now, the
 page loads saved applications from SQLite through the Express server.
-You can add applications, edit their details, and update their status.
-Deleting applications is the next step.
+You can add applications, edit their details, update their status, and delete
+ones you no longer want to track. Search and filters are next.
 
 ## What the app will do
 
@@ -43,7 +43,7 @@ stay out of Git.
 5. The server sends back the saved application, and the page shows it.
 
 The API saves new applications and edits in SQLite. They stay saved after a
-refresh or server restart. Deleting will be added next.
+refresh or server restart. Deleting removes the record from SQLite too.
 
 ## How to run it
 
@@ -77,6 +77,10 @@ Change the details or status and select **Save changes**. This updates the
 existing record instead of adding another one. **Cancel edit** leaves the
 saved record alone. If you have unsaved changes, the page asks before
 discarding them.
+
+Select **Delete application** on a card to remove it. The confirmation names
+the job and company. Cancel keeps it; confirming permanently deletes it.
+The page shows a message if the request fails so you can try again.
 
 Express runs on port **3007**. Vite forwards requests starting with `/api` to
 `http://127.0.0.1:3007`. Restart Express after changing `server.js`.
@@ -134,6 +138,9 @@ The tests use separate databases and do not change the project's database.
   status 200. Fields left out of the request keep their saved values. Invalid
   input returns 400; a missing or invalid ID returns 404. Empty optional text
   fields can be cleared, and empty dates are saved as null.
+- `DELETE /api/applications/:id` removes that application from SQLite and
+  returns status 200 with a message. A missing or invalid ID returns 404.
+  A database error returns 500 without exposing database details.
 
 `app.js` holds the routes. `server.js` opens the database and starts Express.
 The browser calls `/api/applications` with `fetch()`, and Vite forwards the
@@ -169,6 +176,8 @@ This is the plan. Commits will show the work that actually gets done each day.
   server validation, saving feedback, and form recovery after errors.
 - **Dec. 5 (Day 6 work, finished early):** Added editing, status updates, canceling,
   and checks that edits stay saved after reopening the database.
+- **Dec. 6 (Day 7 work, finished early):** Added deleting with confirmation,
+  messages for success or errors, and checks for canceled and failed requests.
 
 ## AI disclosure
 
@@ -190,7 +199,7 @@ messages, empty lists, retrying, and displaying text without running it as HTML.
 The plan was checked against the assignment requirements. The API was tested
 both directly and through Vite. Automated DOM tests checked loading, successful
 connections, failed responses, and retrying. The build passed. The automated
-browser could not launch in this environment, so the page still needs a visual check.
+browser could not launch at that stage; a later browser check is described below.
 
 One change to the first AI-generated server code was the startup message. It
 could say the server was running even when the port was already in use. The
@@ -216,6 +225,16 @@ also showed the six sample records, filled the edit form, and canceled the edit.
 The Day 3 tests passed for required fields and statuses, repeat seeding, keeping
 edits, reading saved records from another process, and rolling back a failed
 seed. The generated database stays out of Git.
+
+For Day 7, completed on December 6, AI helped add the delete button,
+confirmation, DELETE route, and tests. The button waits for the server before
+showing success. Deleting an application clears its edit form, while deleting
+a different application keeps the form's unsaved changes.
+
+All 23 API and database tests passed, along with the build. The deletion tests
+checked the selected record, invalid IDs, database errors, and reopening the
+database. Form checks covered canceling, failed requests, retrying, and keeping
+unsaved edits. The live browser confirmation was canceled and kept all records.
 
 ## Video
 

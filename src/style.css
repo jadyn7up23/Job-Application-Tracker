@@ -250,11 +250,13 @@ textarea:focus-visible {
   margin-top: 1rem;
 }
 
-#form-status[data-state="error"] {
+#form-status[data-state="error"],
+#application-action-status[data-state="error"] {
   color: #b91c1c;
 }
 
-#form-status[data-state="success"] {
+#form-status[data-state="success"],
+#application-action-status[data-state="success"] {
   color: #166534;
 }
 
@@ -272,8 +274,17 @@ textarea:focus-visible {
   background: #fff;
 }
 
-.edit-application {
+.application-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   margin-top: 1rem;
+}
+
+.danger-button {
+  border-color: #b91c1c;
+  color: #b91c1c;
+  background: #fff;
 }
 
 @media (max-width: 680px) {

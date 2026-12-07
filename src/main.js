@@ -4,6 +4,7 @@ const connectionStatus = document.querySelector("#connection-status");
 const checkButton = document.querySelector("#check-connection");
 const applicationList = document.querySelector("#application-list");
 const applicationsStatus = document.querySelector("#applications-status");
+const actionStatus = document.querySelector("#application-action-status");
 const reloadButton = document.querySelector("#reload-applications");
 const applicationForm = document.querySelector("#application-form");
 const formFields = applicationForm.querySelector("fieldset");
@@ -13,6 +14,8 @@ const formHeading = document.querySelector("#form-heading");
 const cancelEditButton = document.querySelector("#cancel-edit");
 const fieldNames = [...applicationForm.querySelectorAll("[name]")].map((field) => field.name);
 let saving = false;
+let deleting = false;
+let listLoading = false;
 let editingId = null;
 let formChanged = false;
 let listRequest = 0;
@@ -105,15 +108,37 @@ function createApplicationCard(application) {
   editButton.classList.add("edit-application", "secondary-button");
   editButton.textContent = "Edit application";
   editButton.setAttribute("aria-label", `Edit ${application.job_title} at ${application.company}`);
-  editButton.disabled = saving;
+  editButton.disabled = saving || deleting;
   editButton.addEventListener("click", () => editApplication(application));
-  card.append(header, company, location, details, editButton);
+  const deleteButton = document.createElement("button");
+  deleteButton.type = "button";
+  deleteButton.classList.add("delete-application", "danger-button");
+  deleteButton.textContent = "Delete application";
+  deleteButton.setAttribute("aria-label", `Delete ${application.job_title} at ${application.company}`);
+  deleteButton.disabled = saving || deleting;
+  deleteButton.addEventListener("click", () => deleteApplication(application));
+  const actions = document.createElement("div");
+  actions.classList.add("application-actions");
+  actions.append(editButton, deleteButton);
+  card.append(header, company, location, details, actions);
   return card;
+}
+
+function updateControls() {
+  const busy = saving || deleting;
+  formFields.disabled = busy;
+  saveButton.disabled = busy;
+  cancelEditButton.disabled = busy;
+  reloadButton.disabled = busy || listLoading;
+  applicationList.querySelectorAll(".edit-application, .delete-application").forEach((button) => {
+    button.disabled = busy;
+  });
 }
 
 async function loadApplications() {
   const request = ++listRequest;
-  reloadButton.disabled = true;
+  listLoading = true;
+  updateControls();
   applicationList.setAttribute("aria-busy", "true");
   applicationList.replaceChildren();
   applicationsStatus.dataset.state = "loading";
@@ -147,8 +172,9 @@ async function loadApplications() {
     return false;
   } finally {
     if (request === listRequest) {
-      reloadButton.disabled = false;
+      listLoading = false;
       applicationList.setAttribute("aria-busy", "false");
+      updateControls();
     }
   }
 }
@@ -164,7 +190,7 @@ function resetApplicationForm() {
 }
 
 function editApplication(application) {
-  if (saving) return;
+  if (saving || deleting) return;
   if (formChanged && !window.confirm("Replace the unsaved changes in the form?")) return;
   for (const name of fieldNames) {
     applicationForm.elements.namedItem(name).value = application[name] ?? "";
@@ -183,17 +209,13 @@ function editApplication(application) {
 
 async function saveApplication(event) {
   event.preventDefault();
-  if (saving || !applicationForm.reportValidity()) return;
+  if (saving || deleting || !applicationForm.reportValidity()) return;
   const application = Object.fromEntries(new FormData(applicationForm));
   const savedId = editingId;
   let saved = false;
   saving = true;
-  formFields.disabled = true;
-  saveButton.disabled = true;
-  cancelEditButton.disabled = true;
-  applicationList.querySelectorAll(".edit-application").forEach((button) => {
-    button.disabled = true;
-  });
+  updateControls();
+  actionStatus.textContent = "";
   saveButton.textContent = "Saving…";
   formStatus.dataset.state = "loading";
   formStatus.textContent = "Saving application…";
@@ -222,16 +244,58 @@ async function saveApplication(event) {
       : error.message;
   } finally {
     saving = false;
-    formFields.disabled = false;
-    saveButton.disabled = false;
-    cancelEditButton.disabled = false;
-    applicationList.querySelectorAll(".edit-application").forEach((button) => {
-      button.disabled = false;
-    });
+    updateControls();
     saveButton.textContent = editingId === null ? "Save application" : "Save changes";
     if (saved && savedId !== null) {
       applicationList.querySelector(`[data-application-id="${savedId}"] .edit-application`)?.focus();
     }
+  }
+}
+
+async function deleteApplication(application) {
+  if (saving || deleting) return;
+  const confirmed = window.confirm(
+    `Delete "${application.job_title}" at ${application.company}?\n\nThis permanently removes the saved application.`,
+  );
+  if (!confirmed) return;
+
+  deleting = true;
+  updateControls();
+  actionStatus.dataset.state = "loading";
+  actionStatus.textContent = "Deleting application…";
+  let deleted = false;
+
+  try {
+    const response = await fetch(`/api/applications/${application.id}`, { method: "DELETE" });
+    const result = await response.json().catch(() => null);
+    if (!response.ok) {
+      throw new Error(result?.error || "Couldn’t delete the application. Try again.");
+    }
+
+    deleted = true;
+    // Clear the form only if it belongs to the application we deleted.
+    if (editingId === application.id) {
+      resetApplicationForm();
+      formStatus.textContent = "";
+      formStatus.dataset.state = "";
+    }
+    applicationList.querySelector(`[data-application-id="${application.id}"]`)?.remove();
+    actionStatus.dataset.state = "success";
+    actionStatus.textContent = `Deleted ${application.job_title} at ${application.company}.`;
+    // A failed reload does not mean the deletion failed.
+    await loadApplications();
+  } catch (error) {
+    actionStatus.dataset.state = "error";
+    actionStatus.textContent = error instanceof TypeError
+      ? "Couldn’t reach the server. Try deleting again."
+      : error.message;
+  } finally {
+    deleting = false;
+    updateControls();
+    const focusTarget = deleted
+      ? applicationList.querySelector(".delete-application") ?? reloadButton
+      : applicationList.querySelector(`[data-application-id="${application.id}"] .delete-application`);
+    focusTarget?.focus();
   }
 }
 
@@ -269,7 +333,7 @@ applicationForm.addEventListener("submit", saveApplication);
 applicationForm.addEventListener("input", () => { formChanged = true; });
 applicationForm.addEventListener("change", () => { formChanged = true; });
 cancelEditButton.addEventListener("click", () => {
-  if (saving) return;
+  if (saving || deleting) return;
   if (formChanged && !window.confirm("Discard the unsaved changes?")) return;
   resetApplicationForm();
   formStatus.dataset.state = "";
