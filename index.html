@@ -86,10 +86,44 @@
         </form>
       </section>
 
+      <section class="upcoming-section" aria-labelledby="upcoming-heading">
+        <h2 id="upcoming-heading">Upcoming dates</h2>
+        <p>Starting today, across all active applications. Rejected and withdrawn applications are excluded.</p>
+        <p id="upcoming-status" role="status">Loading upcoming dates…</p>
+        <ul id="upcoming-list" class="upcoming-list" aria-busy="true"></ul>
+      </section>
+
       <section aria-labelledby="applications-heading">
         <div class="section-heading">
           <h2 id="applications-heading">Applications</h2>
           <button id="reload-applications" type="button">Reload applications</button>
+        </div>
+        <div class="application-filters">
+          <div>
+            <label for="application-search">Search applications</label>
+            <input id="application-search" type="search" placeholder="Company or job title" />
+          </div>
+          <div>
+            <label for="status-filter">Filter by status</label>
+            <select id="status-filter">
+              <option value="all">All statuses</option>
+              <option value="interested">Interested</option>
+              <option value="applied">Applied</option>
+              <option value="interviewing">Interviewing</option>
+              <option value="offered">Offered</option>
+              <option value="rejected">Rejected</option>
+              <option value="withdrawn">Withdrawn</option>
+            </select>
+          </div>
+          <div>
+            <label for="application-sort">Sort applications</label>
+            <select id="application-sort">
+              <option value="newest">Newest added</option>
+              <option value="company">Company A–Z</option>
+              <option value="applied">Date applied (newest)</option>
+            </select>
+          </div>
+          <button id="clear-filters" type="button" class="secondary-button">Clear filters</button>
         </div>
         <p id="applications-status" class="applications-status" role="status">
           Loading applications…

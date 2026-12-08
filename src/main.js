@@ -1,4 +1,5 @@
 import "./style.css";
+import { getVisibleApplications, getUpcomingDates, getLocalDate } from "./application-view.js";
 
 const connectionStatus = document.querySelector("#connection-status");
 const checkButton = document.querySelector("#check-connection");
@@ -12,6 +13,12 @@ const saveButton = document.querySelector("#save-application");
 const formStatus = document.querySelector("#form-status");
 const formHeading = document.querySelector("#form-heading");
 const cancelEditButton = document.querySelector("#cancel-edit");
+const searchInput = document.querySelector("#application-search");
+const statusFilter = document.querySelector("#status-filter");
+const sortSelect = document.querySelector("#application-sort");
+const clearFiltersButton = document.querySelector("#clear-filters");
+const upcomingList = document.querySelector("#upcoming-list");
+const upcomingStatus = document.querySelector("#upcoming-status");
 const fieldNames = [...applicationForm.querySelectorAll("[name]")].map((field) => field.name);
 let saving = false;
 let deleting = false;
@@ -19,6 +26,8 @@ let listLoading = false;
 let editingId = null;
 let formChanged = false;
 let listRequest = 0;
+let savedApplications = [];
+let applicationsLoaded = false;
 
 const statusLabels = {
   interested: "Interested",
@@ -130,19 +139,81 @@ function updateControls() {
   saveButton.disabled = busy;
   cancelEditButton.disabled = busy;
   reloadButton.disabled = busy || listLoading;
+  for (const control of [searchInput, statusFilter, sortSelect]) {
+    control.disabled = busy || listLoading;
+  }
+  clearFiltersButton.disabled = busy || listLoading
+    || (!searchInput.value && statusFilter.value === "all" && sortSelect.value === "newest");
   applicationList.querySelectorAll(".edit-application, .delete-application").forEach((button) => {
     button.disabled = busy;
   });
 }
 
+function renderApplications() {
+  if (!applicationsLoaded) return;
+  const visible = getVisibleApplications(savedApplications, {
+    query: searchInput.value,
+    status: statusFilter.value,
+    sort: sortSelect.value,
+  });
+  const cards = document.createDocumentFragment();
+  for (const application of visible) {
+    cards.append(createApplicationCard(application));
+  }
+  applicationList.replaceChildren(cards);
+  applicationsStatus.dataset.state = "success";
+  if (savedApplications.length === 0) {
+    applicationsStatus.textContent = "No saved applications yet.";
+  } else if (visible.length === 0) {
+    applicationsStatus.textContent = "No applications match your search and status filter.";
+  } else if (searchInput.value.trim() || statusFilter.value !== "all") {
+    applicationsStatus.textContent = `Showing ${visible.length} of ${savedApplications.length} applications.`;
+  } else {
+    applicationsStatus.textContent = `${savedApplications.length} saved application${savedApplications.length === 1 ? "" : "s"}.`;
+  }
+  updateControls();
+}
+
+function renderUpcomingDates() {
+  if (!applicationsLoaded) return;
+  const today = getLocalDate();
+  const events = getUpcomingDates(savedApplications, today);
+  const items = document.createDocumentFragment();
+  for (const event of events) {
+    const item = document.createElement("li");
+    const heading = document.createElement("div");
+    heading.classList.add("upcoming-heading");
+    const label = document.createElement("strong");
+    label.textContent = event.label;
+    const date = document.createElement("time");
+    date.dateTime = event.date;
+    date.textContent = `${event.date === today ? "Today · " : ""}${formatDate(event.date)}`;
+    heading.append(label, date);
+    const description = document.createElement("p");
+    description.textContent = `${event.application.job_title} at ${event.application.company}`;
+    item.append(heading, description);
+    items.append(item);
+  }
+  upcomingList.replaceChildren(items);
+  upcomingStatus.dataset.state = "success";
+  upcomingStatus.textContent = events.length
+    ? `${events.length} upcoming date${events.length === 1 ? "" : "s"}.`
+    : "No upcoming dates for active applications.";
+}
+
 async function loadApplications() {
   const request = ++listRequest;
   listLoading = true;
+  applicationsLoaded = false;
   updateControls();
   applicationList.setAttribute("aria-busy", "true");
   applicationList.replaceChildren();
   applicationsStatus.dataset.state = "loading";
   applicationsStatus.textContent = "Loading applications…";
+  upcomingList.replaceChildren();
+  upcomingList.setAttribute("aria-busy", "true");
+  upcomingStatus.dataset.state = "loading";
+  upcomingStatus.textContent = "Loading upcoming dates…";
 
   try {
     const response = await fetch("/api/applications", { cache: "no-store" });
@@ -155,25 +226,23 @@ async function loadApplications() {
       throw new Error("Expected an application list.");
     }
 
-    const cards = document.createDocumentFragment();
-    for (const application of applications) {
-      cards.append(createApplicationCard(application));
-    }
-    applicationList.replaceChildren(cards);
-    applicationsStatus.dataset.state = "success";
-    applicationsStatus.textContent = applications.length === 0
-      ? "No saved applications yet."
-      : `${applications.length} saved application${applications.length === 1 ? "" : "s"}.`;
+    savedApplications = applications;
+    applicationsLoaded = true;
+    renderApplications();
+    renderUpcomingDates();
     return true;
   } catch {
     if (request !== listRequest) return false;
     applicationsStatus.dataset.state = "error";
     applicationsStatus.textContent = "Couldn’t load your applications. Try again.";
+    upcomingStatus.dataset.state = "error";
+    upcomingStatus.textContent = "Couldn’t load upcoming dates. Reload applications to try again.";
     return false;
   } finally {
     if (request === listRequest) {
       listLoading = false;
       applicationList.setAttribute("aria-busy", "false");
+      upcomingList.setAttribute("aria-busy", "false");
       updateControls();
     }
   }
@@ -232,11 +301,16 @@ async function saveApplication(event) {
     }
 
     saved = true;
+    savedApplications = savedApplications.filter((application) => application.id !== result.id);
+    savedApplications.push(result);
     resetApplicationForm();
     formStatus.dataset.state = "success";
     formStatus.textContent = savedId === null ? "Application saved." : "Changes saved.";
     // Saving and reloading are separate: a reload failure does not undo a save.
-    await loadApplications();
+    const reloaded = await loadApplications();
+    if (reloaded && !applicationList.querySelector(`[data-application-id="${result.id}"]`)) {
+      formStatus.textContent += " It is hidden by your current search or status filter.";
+    }
   } catch (error) {
     formStatus.dataset.state = "error";
     formStatus.textContent = error instanceof TypeError
@@ -247,7 +321,9 @@ async function saveApplication(event) {
     updateControls();
     saveButton.textContent = editingId === null ? "Save application" : "Save changes";
     if (saved && savedId !== null) {
-      applicationList.querySelector(`[data-application-id="${savedId}"] .edit-application`)?.focus();
+      const focusTarget = applicationList.querySelector(`[data-application-id="${savedId}"] .edit-application`)
+        ?? formStatus;
+      focusTarget.focus();
     }
   }
 }
@@ -273,6 +349,7 @@ async function deleteApplication(application) {
     }
 
     deleted = true;
+    savedApplications = savedApplications.filter((record) => record.id !== application.id);
     // Clear the form only if it belongs to the application we deleted.
     if (editingId === application.id) {
       resetApplicationForm();
@@ -329,6 +406,20 @@ async function checkConnection() {
 
 checkButton.addEventListener("click", checkConnection);
 reloadButton.addEventListener("click", loadApplications);
+searchInput.addEventListener("input", renderApplications);
+statusFilter.addEventListener("change", renderApplications);
+sortSelect.addEventListener("change", renderApplications);
+clearFiltersButton.addEventListener("click", () => {
+  searchInput.value = "";
+  statusFilter.value = "all";
+  sortSelect.value = "newest";
+  renderApplications();
+  updateControls();
+  searchInput.focus();
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) renderUpcomingDates();
+});
 applicationForm.addEventListener("submit", saveApplication);
 applicationForm.addEventListener("input", () => { formChanged = true; });
 applicationForm.addEventListener("change", () => { formChanged = true; });

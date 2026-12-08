@@ -9,7 +9,8 @@ application is in, and any interviews or follow-ups coming up.
 My professor approved this idea. I started on December 1, 2026. Right now, the
 page loads saved applications from SQLite through the Express server.
 You can add applications, edit their details, update their status, and delete
-ones you no longer want to track. Search and filters are next.
+ones you no longer want to track. You can search, filter, sort, and see upcoming
+dates too. Testing and the final walkthrough are next.
 
 ## What the app will do
 
@@ -81,6 +82,19 @@ discarding them.
 Select **Delete application** on a card to remove it. The confirmation names
 the job and company. Cancel keeps it; confirming permanently deletes it.
 The page shows a message if the request fails so you can try again.
+
+Use **Search applications** to find a company or job title. **Filter by status**
+narrows the results further. You can sort by newest added, company A–Z, or
+newest date applied. Applications without an applied date go last in that sort.
+**Clear filters** brings back the default view. These controls only change
+what is shown; they do not change saved records or your unfinished form.
+
+**Upcoming dates** lists interviews, deadlines, and follow-ups from today onward,
+with the soonest first. It uses your local calendar date and includes all
+applications except rejected and withdrawn ones. Filtering the cards does not
+hide upcoming dates. Reloading, saving, editing, or deleting updates both lists.
+Search and filter choices stay selected while you use the page, including
+after a save or reload. A full browser refresh starts with the default view.
 
 Express runs on port **3007**. Vite forwards requests starting with `/api` to
 `http://127.0.0.1:3007`. Restart Express after changing `server.js`.
@@ -178,6 +192,8 @@ This is the plan. Commits will show the work that actually gets done each day.
   and checks that edits stay saved after reopening the database.
 - **Dec. 6 (Day 7 work, finished early):** Added deleting with confirmation,
   messages for success or errors, and checks for canceled and failed requests.
+- **Dec. 7 (Day 8 work, finished early):** Added search, status filtering,
+  sorting, and upcoming interviews, deadlines, and follow-ups.
 
 ## AI disclosure
 
@@ -235,6 +251,17 @@ All 23 API and database tests passed, along with the build. The deletion tests
 checked the selected record, invalid IDs, database errors, and reopening the
 database. Form checks covered canceling, failed requests, retrying, and keeping
 unsaved edits. The live browser confirmation was canceled and kept all records.
+
+For Day 8, completed on December 7, AI helped add the search, filter and sort
+controls, upcoming dates, and tests. The page uses the records it loaded from
+the API to choose what to show. Filtering and sorting leave the saved data alone.
+Date checks use the user's local day so dates do not shift around midnight UTC.
+
+All 36 tests and the build passed. The new tests cover combined filters,
+sorting, missing dates, upcoming dates, and timezone boundaries. Form checks
+covered drafts, filtered saves and deletes, loading errors, retrying, and old
+responses arriving late. The live browser also checked search, no matches,
+company sorting, and clearing filters without changing saved records.
 
 ## Video
 
